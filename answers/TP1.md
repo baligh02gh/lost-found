@@ -13,9 +13,17 @@
 
 The browser showed: `Unexpected text node: These words are outside Text.. A text node cannot be a child of a <View>.` This means plain text must be inside a `<Text>` component.
 
+## Question 4
+
+Left for the user to answer.
+
 ## Question 5
 
 The counter changed from 4 items reported to 5 items reported after adding the item. The two input fields became empty. The lines `setTitle('');` and `setPlace('');` clear the fields.
+
+## Question 6
+
+We use `setItems([newItem, ...items])` because React state should be replaced with a new array, not changed in place. `push` mutates the existing array and React may not detect the update; creating a new array lets React update the screen.
 
 ## Question 7
 
