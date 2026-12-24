@@ -16,3 +16,7 @@ The browser showed: `Unexpected text node: These words are outside Text.. A text
 ## Question 5
 
 The counter changed from 4 items reported to 5 items reported after adding the item. The two input fields became empty. The lines `setTitle('');` and `setPlace('');` clear the fields.
+
+## Question 7
+
+The screen shows `0 items reported` and `Nothing reported yet.` It is useful because it tells the user clearly that the list has no items instead of leaving a confusing blank screen.
