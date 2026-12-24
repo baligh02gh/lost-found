@@ -24,3 +24,15 @@ The screen shows `0 items reported` and `Nothing reported yet.` It is useful bec
 ## Question 8
 
 An item was added successfully in the browser, but the emulator was unavailable. Therefore, I could not make a reliable visual comparison between the emulator and the browser.
+
+## Final question 1
+
+A prop is information passed from a parent component to a child component. State is information that a component stores and can update; changing state makes the screen update.
+
+## Final question 2
+
+React Native uses `Text` to render text safely and differently from HTML. Text placed directly in a `View` is a text node and is not a valid React Native child.
+
+## Final question 3
+
+`FlatList` renders only visible items, handles scrolling and key extraction, adds separators, and supports empty-state and incremental rendering. Writing cards one by one is more repetitive and less efficient for a changing list.
