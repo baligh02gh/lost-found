@@ -12,3 +12,7 @@
 ## Question 3
 
 The browser showed: `Unexpected text node: These words are outside Text.. A text node cannot be a child of a <View>.` This means plain text must be inside a `<Text>` component.
+
+## Question 5
+
+The counter changed from 4 items reported to 5 items reported after adding the item. The two input fields became empty. The lines `setTitle('');` and `setPlace('');` clear the fields.
