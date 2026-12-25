@@ -43,11 +43,16 @@ export default function ItemScreen() {
     ]);
   };
 
+  const mapUrl =
+    item.latitude !== undefined && item.longitude !== undefined
+      ? `https://www.google.com/maps/search/?api=1&query=${item.latitude},${item.longitude}`
+      : null;
+  const shareMessage = `Found on campus: ${item.title} (${item.place})`;
+
   async function openMap() {
     try {
-      await Linking.openURL(
-        `https://www.google.com/maps/search/?api=1&query=${item.latitude},${item.longitude}`,
-      );
+      if (!mapUrl) return;
+      await Linking.openURL(mapUrl);
     } catch (error) {
       Alert.alert('Unable to open Maps', getErrorMessage(error));
     }
@@ -55,7 +60,7 @@ export default function ItemScreen() {
 
   async function shareItem() {
     try {
-      await Share.share({ message: `Found on campus: ${item.title} (${item.place})` });
+      await Share.share({ message: shareMessage });
     } catch (error) {
       Alert.alert('Unable to share this item', getErrorMessage(error));
     }
@@ -70,7 +75,7 @@ export default function ItemScreen() {
       <Text style={styles.title}>{item.title}</Text>
       <Text style={styles.place}>   {item.place}</Text>
 
-      {item.latitude !== undefined && item.longitude !== undefined && (
+      {mapUrl && (
         <Pressable onPress={openMap}>
           <Text style={styles.link}>Open the exact spot in Maps</Text>
         </Pressable>
