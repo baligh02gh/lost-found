@@ -1,4 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
+import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import {
@@ -14,11 +15,14 @@ import {
 
 import { useItems } from '@/context/ItemsContext';
 
+type Coords = { latitude: number; longitude: number };
+
 export default function AddScreen() {
   const { addItem } = useItems();
   const [title, setTitle] = useState('');
   const [place, setPlace] = useState('');
   const [photoUri, setPhotoUri] = useState<string | undefined>();
+  const [coords, setCoords] = useState<Coords | undefined>();
 
   const canSave = title.trim() !== '' && place.trim() !== '';
 
@@ -53,9 +57,23 @@ export default function AddScreen() {
     }
   }
 
+  async function useMyLocation() {
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        Alert.alert('Location access was refused.');
+        return;
+      }
+      const position = await Location.getCurrentPositionAsync({});
+      setCoords({ latitude: position.coords.latitude, longitude: position.coords.longitude });
+    } catch (error) {
+      Alert.alert('Unable to get your location', getErrorMessage(error));
+    }
+  }
+
   function save() {
     if (!canSave) return;
-    addItem({ title: title.trim(), place: place.trim(), photoUri });
+    addItem({ title: title.trim(), place: place.trim(), photoUri, ...coords });
     router.back();
   }
 
@@ -83,6 +101,15 @@ export default function AddScreen() {
           <Text>📷　Take photo</Text>
         </Pressable>
       </View>
+
+      <Pressable style={styles.secondary} onPress={useMyLocation}>
+        <Text>
+          📍
+          {coords
+            ? `    ${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`
+            : '    Use my location'}
+        </Text>
+      </Pressable>
 
       <Pressable
         style={[styles.button, !canSave && styles.buttonDisabled]}
