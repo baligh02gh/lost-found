@@ -1,6 +1,16 @@
+import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  Alert,
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 
 import { useItems } from '@/context/ItemsContext';
 
@@ -8,17 +18,33 @@ export default function AddScreen() {
   const { addItem } = useItems();
   const [title, setTitle] = useState('');
   const [place, setPlace] = useState('');
+  const [photoUri, setPhotoUri] = useState<string | undefined>();
 
   const canSave = title.trim() !== '' && place.trim() !== '';
 
+  async function pickPhoto() {
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        quality: 0.5,
+      });
+      if (!result.canceled) {
+        setPhotoUri(result.assets[0].uri);
+      }
+    } catch (error) {
+      Alert.alert('Unable to choose a photo', getErrorMessage(error));
+    }
+  }
+
   function save() {
     if (!canSave) return;
-    addItem({ title: title.trim(), place: place.trim() });
+    addItem({ title: title.trim(), place: place.trim(), photoUri });
     router.back();
   }
 
   return (
-    <View style={styles.screen}>
+    <ScrollView contentContainerStyle={styles.screen}>
       <TextInput
         style={styles.input}
         placeholder="What did you find?"
@@ -31,6 +57,12 @@ export default function AddScreen() {
         value={place}
         onChangeText={setPlace}
       />
+      {photoUri && <Image source={{ uri: photoUri }} style={styles.photo} />}
+
+      <Pressable style={styles.secondary} onPress={pickPhoto}>
+        <Text>🖼️　Choose photo</Text>
+      </Pressable>
+
       <Pressable
         style={[styles.button, !canSave && styles.buttonDisabled]}
         onPress={save}
@@ -38,15 +70,14 @@ export default function AddScreen() {
       >
         <Text style={styles.buttonText}>Save</Text>
       </Pressable>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   screen: {
-    flex: 1,
     padding: 16,
-    gap: 8,
+    gap: 10,
   },
   input: {
     backgroundColor: '#ffffff',
@@ -56,11 +87,26 @@ const styles = StyleSheet.create({
     padding: 12,
     fontSize: 16,
   },
+  photo: {
+    width: '100%',
+    height: 220,
+    borderRadius: 12,
+  },
+  secondary: {
+    flex: 1,
+    alignItems: 'center',
+    padding: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#d1d5db',
+    backgroundColor: '#ffffff',
+  },
   button: {
     backgroundColor: '#2563eb',
     borderRadius: 8,
     padding: 14,
     alignItems: 'center',
+    marginTop: 8,
   },
   buttonDisabled: {
     opacity: 0.4,
@@ -71,3 +117,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
 });
+
+function getErrorMessage(error: unknown) {
+  return error instanceof Error ? error.message : 'Please try again.';
+}
