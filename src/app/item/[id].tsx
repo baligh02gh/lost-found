@@ -1,5 +1,15 @@
 import { Link, router, Stack, useLocalSearchParams } from 'expo-router';
-import { Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import {
+  Alert,
+  Image,
+  Linking,
+  Pressable,
+  Share,
+  StyleSheet,
+  Switch,
+  Text,
+  View,
+} from 'react-native';
 
 import { useItems } from '@/context/ItemsContext';
 
@@ -33,13 +43,42 @@ export default function ItemScreen() {
     ]);
   };
 
+  async function openMap() {
+    try {
+      await Linking.openURL(
+        `https://www.google.com/maps/search/?api=1&query=${item.latitude},${item.longitude}`,
+      );
+    } catch (error) {
+      Alert.alert('Unable to open Maps', getErrorMessage(error));
+    }
+  }
+
+  async function shareItem() {
+    try {
+      await Share.share({ message: `Found on campus: ${item.title} (${item.place})` });
+    } catch (error) {
+      Alert.alert('Unable to share this item', getErrorMessage(error));
+    }
+  }
+
   return (
     <View style={styles.screen}>
       <Stack.Screen options={{ title: item.title }} />
 
+      {item.photoUri && <Image source={{ uri: item.photoUri }} style={styles.photo} />}
       <Text>📍</Text>
       <Text style={styles.title}>{item.title}</Text>
       <Text style={styles.place}>   {item.place}</Text>
+
+      {item.latitude !== undefined && item.longitude !== undefined && (
+        <Pressable onPress={openMap}>
+          <Text style={styles.link}>Open the exact spot in Maps</Text>
+        </Pressable>
+      )}
+
+      <Pressable onPress={shareItem}>
+        <Text style={styles.link}>Share this item</Text>
+      </Pressable>
 
       <View style={styles.row}>
         <Text style={styles.label}>Returned to its owner</Text>
@@ -92,4 +131,13 @@ const styles = StyleSheet.create({
     color: '#2563eb',
     fontSize: 16,
   },
+  photo: {
+    width: '100%',
+    height: 240,
+    borderRadius: 12,
+  },
 });
+
+function getErrorMessage(error: unknown) {
+  return error instanceof Error ? error.message : 'Please try again.';
+}
