@@ -1,11 +1,11 @@
 import { Link, Stack, useLocalSearchParams } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Switch, Text, View } from 'react-native';
 
 import { useItems } from '@/context/ItemsContext';
 
 export default function ItemScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { items } = useItems();
+  const { items, toggleClaimed } = useItems();
   const item = items.find((candidate) => candidate.id === id);
 
   if (!item) {
@@ -26,6 +26,11 @@ export default function ItemScreen() {
       <Text>📍</Text>
       <Text style={styles.title}>{item.title}</Text>
       <Text style={styles.place}>   {item.place}</Text>
+
+      <View style={styles.row}>
+        <Text style={styles.label}>Returned to its owner</Text>
+        <Switch value={item.claimed} onValueChange={() => toggleClaimed(item.id)} />
+      </View>
     </View>
   );
 }
@@ -43,6 +48,15 @@ const styles = StyleSheet.create({
   place: {
     fontSize: 16,
     color: '#6b7280',
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 12,
+  },
+  label: {
+    fontSize: 16,
   },
   link: {
     color: '#2563eb',
