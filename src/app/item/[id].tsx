@@ -1,11 +1,11 @@
-import { Link, Stack, useLocalSearchParams } from 'expo-router';
-import { StyleSheet, Switch, Text, View } from 'react-native';
+import { Link, router, Stack, useLocalSearchParams } from 'expo-router';
+import { Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { useItems } from '@/context/ItemsContext';
 
 export default function ItemScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { items, toggleClaimed } = useItems();
+  const { items, toggleClaimed, removeItem } = useItems();
   const item = items.find((candidate) => candidate.id === id);
 
   if (!item) {
@@ -19,6 +19,20 @@ export default function ItemScreen() {
     );
   }
 
+  const confirmRemove = () => {
+    Alert.alert('Remove this item?', item.title, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Remove',
+        style: 'destructive',
+        onPress: () => {
+          removeItem(item.id);
+          router.back();
+        },
+      },
+    ]);
+  };
+
   return (
     <View style={styles.screen}>
       <Stack.Screen options={{ title: item.title }} />
@@ -31,6 +45,10 @@ export default function ItemScreen() {
         <Text style={styles.label}>Returned to its owner</Text>
         <Switch value={item.claimed} onValueChange={() => toggleClaimed(item.id)} />
       </View>
+
+      <Pressable onPress={confirmRemove} style={styles.danger}>
+        <Text style={styles.dangerText}>Remove this item</Text>
+      </Pressable>
     </View>
   );
 }
@@ -57,6 +75,18 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 16,
+  },
+  danger: {
+    marginTop: 24,
+    padding: 14,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#dc2626',
+    alignItems: 'center',
+  },
+  dangerText: {
+    color: '#dc2626',
+    fontWeight: '600',
   },
   link: {
     color: '#2563eb',
