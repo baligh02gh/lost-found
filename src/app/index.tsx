@@ -6,8 +6,17 @@ import ItemCard from '@/components/ItemCard';
 import { useItems } from '@/context/ItemsContext';
 
 export default function Index() {
-  const { items } = useItems();
+  const { items, loaded, storageError } = useItems();
   const [search, setSearch] = useState('');
+
+  if (!loaded) {
+    return (
+      <View style={styles.screen}>
+        <Text>{storageError ?? 'Loading…'}</Text>
+      </View>
+    );
+  }
+
   const waiting = items.filter((item) => !item.claimed).length;
   const filteredItems = items.filter((item) =>
     item.title.toLowerCase().includes(search.trim().toLowerCase()),
@@ -18,6 +27,7 @@ export default function Index() {
       <Text style={styles.count}>
         {items.length} items reported · {waiting} still waiting for their owner
       </Text>
+      {storageError && <Text style={styles.error}>{storageError}</Text>}
 
       <Link href="/add" asChild>
         <Pressable style={styles.button}>
@@ -39,7 +49,11 @@ export default function Index() {
         renderItem={({ item }) => (
           <Link href={{ pathname: '/item/[id]', params: { id: item.id } }} asChild>
             <Pressable>
-              <ItemCard title={item.title} place={item.place} claimed={item.claimed} />
+              <ItemCard
+                title={item.title}
+                place={item.place}
+                claimed={item.claimed}
+              />
             </Pressable>
           </Link>
         )}
@@ -90,6 +104,10 @@ const styles = StyleSheet.create({
     padding: 12,
     fontSize: 16,
     marginBottom: 16,
+  },
+  error: {
+    color: '#b91c1c',
+    marginBottom: 12,
   },
   separator: {
     height: 10,
