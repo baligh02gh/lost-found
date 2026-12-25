@@ -37,6 +37,22 @@ export default function AddScreen() {
     }
   }
 
+  async function takePhoto() {
+    try {
+      const permission = await ImagePicker.requestCameraPermissionsAsync();
+      if (!permission.granted) {
+        Alert.alert('Camera access is needed to take a photo.');
+        return;
+      }
+      const result = await ImagePicker.launchCameraAsync({ allowsEditing: true, quality: 0.5 });
+      if (!result.canceled) {
+        setPhotoUri(result.assets[0].uri);
+      }
+    } catch (error) {
+      Alert.alert('Unable to take a photo', getErrorMessage(error));
+    }
+  }
+
   function save() {
     if (!canSave) return;
     addItem({ title: title.trim(), place: place.trim(), photoUri });
@@ -59,9 +75,14 @@ export default function AddScreen() {
       />
       {photoUri && <Image source={{ uri: photoUri }} style={styles.photo} />}
 
-      <Pressable style={styles.secondary} onPress={pickPhoto}>
-        <Text>🖼️　Choose photo</Text>
-      </Pressable>
+      <View style={styles.row}>
+        <Pressable style={styles.secondary} onPress={pickPhoto}>
+          <Text>🖼️　Choose photo</Text>
+        </Pressable>
+        <Pressable style={styles.secondary} onPress={takePhoto}>
+          <Text>📷　Take photo</Text>
+        </Pressable>
+      </View>
 
       <Pressable
         style={[styles.button, !canSave && styles.buttonDisabled]}
@@ -91,6 +112,10 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 220,
     borderRadius: 12,
+  },
+  row: {
+    flexDirection: 'row',
+    gap: 10,
   },
   secondary: {
     flex: 1,
